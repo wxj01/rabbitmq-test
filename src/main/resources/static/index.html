@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RabbitMQ 通信模式可视化看板</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="5" cy="12" r="2.2"></circle>
+            <circle cx="12" cy="6" r="2.2"></circle>
+            <circle cx="12" cy="18" r="2.2"></circle>
+            <circle cx="19" cy="12" r="2.2"></circle>
+            <path d="M7 11l3-3.6M7 13l3 3.6M14 7.4l3 3.4M14 16.6l3-3.4"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>RabbitMQ 通信模式可视化看板</h1>
+          <span class="brand-sub">Producer → Exchange → Queue → Consumer 实时流转</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <a class="mgmt-link" href="http://localhost:15672" target="_blank" rel="noopener noreferrer">
+          RabbitMQ 管理台
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17L17 7M9 7h8v8"></path>
+          </svg>
+        </a>
+        <div id="connStatus" class="conn conn-connecting" title="SSE 事件流连接状态">
+          <span class="conn-dot"></span>
+          <span id="connText" class="conn-text">连接中…</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="sidebar-head">
+          <span class="sidebar-title">通信模式</span>
+          <span id="patternCount" class="sidebar-count">-</span>
+        </div>
+        <nav id="patternList" class="pattern-list" aria-label="通信模式列表"></nav>
+        <div class="sidebar-foot">
+          <div class="legend-row"><span class="legend-dot dot-produced"></span>生产</div>
+          <div class="legend-row"><span class="legend-dot dot-consumed"></span>消费</div>
+          <div class="legend-row"><span class="legend-dot dot-delayed"></span>延迟</div>
+          <div class="legend-row"><span class="legend-dot dot-dead"></span>拒绝 / 死信</div>
+          <div class="legend-row"><span class="legend-dot dot-rpc"></span>RPC 响应</div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div id="mainError" class="error-banner hidden">
+          <span id="mainErrorText" class="error-text"></span>
+          <button type="button" id="retryTopology" class="btn btn-sm btn-ghost">重试</button>
+        </div>
+
+        <section class="pattern-head">
+          <div class="pattern-head-main">
+            <h2 id="patternTitle" class="pattern-title">加载中…</h2>
+            <p id="patternDesc" class="pattern-desc"></p>
+          </div>
+          <div class="pattern-head-side">
+            <span id="patternTypeBadge" class="badge badge-type hidden"></span>
+          </div>
+        </section>
+
+        <section class="card canvas-card">
+          <div class="card-head">
+            <span class="card-title">流转画布</span>
+            <span class="card-hint">圆点 = 消息实时流动，节点命中时脉冲高亮</span>
+          </div>
+          <div id="stageScroll" class="stage-scroll">
+            <div id="stage" class="stage">
+              <svg id="canvasSvg" class="canvas-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+              <div id="nodeLayer" class="node-layer"></div>
+              <div id="floatLayer" class="float-layer"></div>
+            </div>
+          </div>
+        </section>
+
+        <div class="grid-2">
+          <section class="card send-card">
+            <div class="card-head">
+              <span class="card-title">发送消息</span>
+              <span class="card-hint">POST /api/messages</span>
+            </div>
+            <form id="sendForm" class="send-form" autocomplete="off"></form>
+            <div id="rpcReply" class="rpc-reply hidden">
+              <div class="rpc-reply-head">
+                <span class="rpc-dot"></span>
+                <span>RPC 同步响应</span>
+              </div>
+              <pre id="rpcReplyText" class="rpc-reply-text"></pre>
+            </div>
+          </section>
+
+          <section class="card consumers-card">
+            <div class="card-head">
+              <span class="card-title">消费者控制</span>
+              <button type="button" id="toggleAllConsumers" class="btn btn-sm btn-ghost" disabled>全部停止</button>
+            </div>
+            <div id="consumerList" class="consumer-list"></div>
+          </section>
+        </div>
+
+        <section class="card queues-card">
+          <div class="card-head">
+            <span class="card-title">队列状态</span>
+            <span class="card-hint">每 2 秒轮询 /api/status</span>
+          </div>
+          <div id="queueList" class="queue-grid"></div>
+        </section>
+
+        <section class="card events-card">
+          <div class="card-head">
+            <span class="card-title">实时事件流</span>
+            <div class="event-tools">
+              <div id="eventFilter" class="seg-toggle" role="tablist">
+                <button type="button" data-filter="current" class="active">仅当前模式</button>
+                <button type="button" data-filter="all">全部</button>
+              </div>
+              <button type="button" id="clearEvents" class="btn btn-sm btn-ghost">清空</button>
+            </div>
+          </div>
+          <div id="eventList" class="event-list"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toastHost" class="toast-host" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
