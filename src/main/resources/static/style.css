@@ -2,6 +2,7 @@
    RabbitMQ 通信模式可视化看板 — 深色科技风样式
    ============================================================ */
 :root {
+  color-scheme: dark;
   --bg: #070b16;
   --bg-2: #0b1224;
   --panel: rgba(16, 24, 44, 0.86);
@@ -10,8 +11,8 @@
   --border: rgba(122, 152, 222, 0.16);
   --border-strong: rgba(122, 162, 255, 0.34);
   --text: #e7eefb;
-  --text-dim: #96a7c8;
-  --text-mute: #6b7c9e;
+  --text-dim: #a6b6d4;
+  --text-mute: #8294b8;
   --accent: #6d8bff;
   --accent-2: #38bdf8;
   --ok: #34d399;
@@ -64,6 +65,24 @@ body {
 .hidden { display: none !important; }
 .muted { color: var(--text-dim); }
 .small { font-size: 12px; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 键盘焦点可见环 */
+:where(button, a, [tabindex]):focus-visible {
+  outline: 2px solid #7dd3fc;
+  outline-offset: 2px;
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; }
 
 /* ============ 顶部栏 ============ */
 .topbar {
@@ -1043,4 +1062,26 @@ input::placeholder, textarea::placeholder { color: var(--text-mute); }
   .mgmt-link { padding: 6px 9px; font-size: 11.5px; }
   .conn { padding: 6px 9px; font-size: 11.5px; }
   .queue-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 触屏设备放大点击热区 */
+@media (pointer: coarse) {
+  .pattern-item { padding: 11px 12px; }
+  .chip { padding: 6px 12px; }
+  .seg-toggle button { padding: 7px 12px; }
+  .btn-sm { padding: 8px 12px; }
+}
+
+/* 尊重系统“减少动态效果”偏好：停用装饰性循环与闪烁动画，保留消息流转示意 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+  .conn-connected .conn-dot,
+  .consumer-row.running .consumer-dot,
+  .btn-primary.loading::before { animation: none !important; }
+  .event-item.slide-in,
+  .node.hit,
+  .node.flash-ok,
+  .node.flash-bad,
+  .qstat-value.flash-up,
+  .qstat-value.flash-down { animation: none !important; }
 }

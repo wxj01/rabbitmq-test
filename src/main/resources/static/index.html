@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#070b16">
   <title>RabbitMQ 通信模式可视化看板</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -121,9 +123,9 @@
           <div class="card-head">
             <span class="card-title">实时事件流</span>
             <div class="event-tools">
-              <div id="eventFilter" class="seg-toggle" role="tablist">
-                <button type="button" data-filter="current" class="active">仅当前模式</button>
-                <button type="button" data-filter="all">全部</button>
+              <div id="eventFilter" class="seg-toggle" role="tablist" aria-label="事件流过滤范围">
+                <button type="button" role="tab" aria-selected="true" data-filter="current" class="active">仅当前模式</button>
+                <button type="button" role="tab" aria-selected="false" data-filter="all">全部</button>
               </div>
               <button type="button" id="clearEvents" class="btn btn-sm btn-ghost">清空</button>
             </div>

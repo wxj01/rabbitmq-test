@@ -272,7 +272,10 @@
 
   function markActivePattern() {
     Array.prototype.forEach.call($('patternList').children, function (btn) {
-      btn.classList.toggle('active', btn.dataset.type === state.currentType);
+      var active = btn.dataset.type === state.currentType;
+      btn.classList.toggle('active', active);
+      if (active) btn.setAttribute('aria-current', 'true');
+      else btn.removeAttribute('aria-current');
     });
   }
 
@@ -1360,10 +1363,19 @@
     meta.appendChild(patternEl);
     item.appendChild(meta);
     item.appendChild(el('span', 'event-summary', eventSummary(ev)));
-    item.addEventListener('click', function () {
+    var toggleTrace = function () {
       if (!ev.traceId) return;
       state.selectedTrace = state.selectedTrace === ev.traceId ? null : ev.traceId;
       applyTraceHighlight();
+    };
+    item.setAttribute('role', 'button');
+    item.tabIndex = 0;
+    item.addEventListener('click', toggleTrace);
+    item.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleTrace();
+      }
     });
     return item;
   }
@@ -1502,7 +1514,9 @@
       if (filter === state.eventFilter) return;
       state.eventFilter = filter;
       Array.prototype.forEach.call($('eventFilter').children, function (b) {
-        b.classList.toggle('active', b === btn);
+        var active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
       });
       renderEvents();
     });
